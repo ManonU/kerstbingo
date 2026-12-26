@@ -1,1197 +1,188 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kerstbingo DJ</title>
-
 <style>
 body {
-  font: 16px system-ui, sans-serif;
-  background: #f8f5ef;
-  color: #173c2a;
-  max-width: 760px;
-  margin: auto;
-  padding: 16px;
+  font: 16px system-ui,sans-serif;
+  background:#f8f5ef;
+  color:#173c2a;
+  max-width:760px;
+  margin:auto;
+  padding:16px;
 }
 section {
-  background: white;
-  padding: 20px;
-  border-radius: 16px;
-  margin: 14px 0;
+  background:white;
+  padding:20px;
+  border-radius:16px;
+  margin:14px 0;
 }
-button, input, select {
-  font: inherit;
-  padding: 11px;
-  border-radius: 9px;
-  margin: 4px;
-  border: 1px solid #c9d4cc;
+button,input,select {
+  font:inherit;
+  padding:11px;
+  border-radius:9px;
+  margin:4px;
+  border:1px solid #c9d4cc;
 }
 button {
-  background: #146344;
-  color: white;
-  border: 0;
-  cursor: pointer;
+  background:#146344;
+  color:white;
+  border:0;
+  cursor:pointer;
 }
-button:disabled { opacity: .45; }
+button:disabled {opacity:.45}
 button:focus-visible,
-input:focus-visible { outline: 3px solid orange; }
+input:focus-visible,
+select:focus-visible {
+  outline:3px solid orange;
+}
 .big {
-  width: 100%;
-  font-size: 1.1rem;
-  padding: 18px;
+  width:100%;
+  font-size:1.1rem;
+  padding:18px;
 }
 .row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
 }
 .item {
-  border-top: 1px solid #ddd;
-  padding: 12px 0;
+  border-top:1px solid #ddd;
+  padding:12px 0;
 }
-.muted { color: #637469; }
-input[type=number] { width: 75px; }
-input[type=text] { max-width: 90%; }
-#status { white-space: pre-wrap; }
-nav {
-  display: flex;
-  gap: 6px;
+.muted {color:#637469}
+input[type=number] {width:75px}
+input[type=text] {max-width:90%}
+#status {white-space:pre-wrap}
+nav {display:flex;gap:6px}
+nav button {flex:1}
+nav button[aria-selected=true] {background:#10452e}
+[hidden] {display:none!important}
+#historyList li {
+  margin-bottom:9px;
+  padding:5px 0;
 }
-nav button { flex: 1; }
-nav button[aria-selected=true] {
-  background: #10452e;
+#historyPanel {
+  border-top:1px solid #d7e5da;
+  margin-top:20px;
+  padding-top:10px;
 }
-[hidden] { display: none!important; }
-
 @media(prefers-color-scheme:dark) {
-  body {
-    background: #182b20;
-    color: #f3f5f2;
-  }
-  section { background: #2b4033; }
-  .muted { color: #c4d0c5; }
+  body {background:#182b20;color:#f3f5f2}
+  section {background:#2b4033}
+  .muted {color:#c4d0c5}
   input,select {
-    background: #1c3024;
-    color: white;
+    background:#1c3024;
+    color:white;
   }
 }
 </style>
 </head>
-
 <body>
 
 <h1>🎄 Kerstbingo DJ</h1>
 
 <nav>
-<button id="tabPlay" aria-selected="true">
-🎲 Spelen
-</button>
-<button id="tabSetup" aria-selected="false">
-⚙️ Voorbereiden
-</button>
+  <button id="tabPlay" aria-selected="true">
+    🎲 Spelen
+  </button>
+  <button id="tabSetup" aria-selected="false">
+    ⚙️ Voorbereiden
+  </button>
 </nav>
 
 <section id="playView">
+  <h2 id="now">Klaar voor de bingo?</h2>
+  <p id="status" aria-live="polite">
+    Klaar om muziek af te spelen.
+  </p>
 
-<h2 id="now">Klaar voor de bingo?</h2>
+  <button class="big" id="next">
+    ▶ Volgend willekeurig nummer
+  </button>
 
-<p id="status" aria-live="polite">
-Klaar om muziek af te spelen.
-</p>
+  <div class="row">
+    <button id="again">↻ Nogmaals</button>
+    <button id="pause">⏸ Pauze</button>
+  </div>
 
-<button class="big" id="next">
-▶ Volgend willekeurig nummer
-</button>
+  <p id="count">0 van 45 gespeeld</p>
 
-<div class="row">
-<button id="again">↻ Nogmaals</button>
-<button id="pause">⏸ Pauze</button>
-</div>
+  <p class="muted">
+    Een nummer wordt na succesvol starten automatisch
+    als gespeeld geregistreerd.
+  </p>
 
-<p id="count">0 van 80 gespeeld</p>
-
-<p class="muted">
-Een nummer wordt na succesvol starten automatisch
-als gespeeld geregistreerd.
-</p>
-
+  <div id="historyPanel">
+    <h3>🎵 Afgespeelde nummers</h3>
+    <p id="historyCount" class="muted">
+      Nog geen nummers afgespeeld.
+    </p>
+    <ol id="historyList" aria-live="polite"></ol>
+  </div>
 </section>
 
 <section id="setupView" hidden>
+  <h2>Spotify verbinden</h2>
 
-<h2>Spotify verbinden</h2>
+  <p>Gebruik je bestaande Spotify Developer-app.</p>
 
-<p>
-Gebruik je bestaande Spotify Developer-app.
-</p>
+  <p>
+    Redirect URI:
+    <code>https://manonu.github.io/kerstbingo/</code>
+  </p>
 
-<p>
-Redirect URI:
-<code>https://manonu.github.io/kerstbingo/</code>
-</p>
+  <input id="client" placeholder="Client ID" size="36">
+  <button id="login">Spotify verbinden</button>
 
-<input id="client" placeholder="Client ID" size="36">
+  <p id="auth">Niet verbonden</p>
 
-<button id="login">
-Spotify verbinden
-</button>
+  <select id="device">
+    <option value="">Kies Spotify-apparaat</option>
+  </select>
 
-<p id="auth">Niet verbonden</p>
+  <button id="devices">Apparaten verversen</button>
 
-<select id="device">
-<option value="">Kies Spotify-apparaat</option>
-</select>
+  <h2>Nummers automatisch koppelen</h2>
+  <p class="muted">
+    Alle 45 artiesten zijn vooraf gekozen.
+    Bestaande koppelingen blijven bewaard.
+  </p>
 
-<button id="devices">
-Apparaten verversen
-</button>
+  <button id="bulk">🔎 Koppel ontbrekende nummers</button>
+  <p id="bulkStatus" aria-live="polite">Nog niet gestart</p>
 
-<h2>Nummers automatisch koppelen</h2>
+  <label>
+    Fragmentlengte:
+    <input id="length" type="number"
+      min="5" max="90" value="25">
+    seconden
+  </label>
 
-<p class="muted">
-Alle 80 artiesten zijn vooraf gekozen.
-Bestaande koppelingen blijven bewaard.
-</p>
+  <p>
+    <button id="export">Back-up downloaden</button>
+  </p>
 
-<button id="bulk">
-🔎 Koppel ontbrekende nummers
-</button>
+  <label>
+    Back-up importeren
+    <input id="import" type="file" accept=".json">
+  </label>
 
-<p id="bulkStatus" aria-live="polite">
-Nog niet gestart
-</p>
+  <p>
+    <button id="reset">Gespeelde markeringen wissen</button>
+  </p>
 
-<label>
-Fragmentlengte:
-<input id="length" type="number"
-min="5" max="90" value="25">
-seconden
-</label>
-
-<button id="export">
-Back-up downloaden
-</button>
-
-<label>
-Back-up importeren
-<input id="import" type="file" accept=".json">
-</label>
-
-<button id="reset">
-Gespeelde markeringen wissen
-</button>
-
-<h2>Uitvoeringen en starttijden</h2>
-
-<input id="filter" placeholder="Zoek nummer">
-
-<div id="list"></div>
-
+  <h2>Uitvoeringen en starttijden</h2>
+  <input id="filter" placeholder="Zoek nummer">
+  <div id="list"></div>
 </section>
 
 <script>
 "use strict";
 
 // ======================================
-// MUZIEKLIJST
-// ======================================
-
-const raw = `
-All I Want for Christmas Is You|Mariah Carey|45
-Last Christmas|Wham!|52
-Jingle Bells|Frank Sinatra|0
-Feliz Navidad|José Feliciano|26
-Driving Home for Christmas|Chris Rea|49
-Santa Tell Me|Ariana Grande|43
-Rockin' Around the Christmas Tree|Brenda Lee|12
-Winter Wonderland|Michael Bublé|18
-Let It Snow|Dean Martin|12
-Sleigh Ride|The Ronettes|10
-White Christmas|Bing Crosby|22
-Rudolph the Red-Nosed Reindeer|Gene Autry|12
-Frosty the Snowman|Gene Autry|10
-Santa Claus Is Coming to Town|Jackson 5|17
-O Christmas Tree|Nat King Cole|0
-Silent Night|Bing Crosby|0
-O Come All Ye Faithful|Nat King Cole|0
-Hark! The Herald Angels Sing|Nat King Cole|0
-Deck the Halls|Nat King Cole|0
-Do They Know It's Christmas?|Band Aid|51
-Wonderful Christmastime|Paul McCartney|39
-It's Beginning to Look a Lot Like Christmas|Michael Bublé|25
-Mary's Boy Child|Boney M.|16
-Run Rudolph Run|Chuck Berry|13
-Happy Xmas (War Is Over)|John Lennon|47
-Little Saint Nick|The Beach Boys|11
-Underneath the Tree|Kelly Clarkson|44
-Blue Christmas|Elvis Presley|21
-I'll Be Home for Christmas|Bing Crosby|18
-Step Into Christmas|Elton John|30
-Stop the Cavalry|Jona Lewie|37
-Merry Xmas Everybody|Slade|18
-Fairytale of New York|The Pogues|43
-The Christmas Song|Nat King Cole|18
-12 Days of Christmas|Bing Crosby|0
-We Wish You a Merry Christmas|John Denver|0
-Ding Dong Merrily on High|King's College Choir|0
-Carol of the Bells|John Williams|0
-Wonderful Life|Smith & Burrows|43
-Have a Holly Jolly Christmas|Burl Ives|13
-Bohemian Rhapsody|Queen|55
-Piano Man|Billy Joel|54
-Hotel California|Eagles|55
-Fix You|Coldplay|55
-Roller Coaster|Danny Vera|52
-Black|Pearl Jam|50
-Stairway to Heaven|Led Zeppelin|54
-Avond|Boudewijn de Groot|53
-Radar Love|Golden Earring|24
-Wish You Were Here|Pink Floyd|50
-Nothing Else Matters|Metallica|56
-Brothers in Arms|Dire Straits|52
-Sultans of Swing|Dire Straits|40
-Love of My Life|Queen|48
-Comfortably Numb|Pink Floyd|70
-November Rain|Guns N' Roses|83
-God Only Knows|The Beach Boys|23
-Oceaan|Racoon|45
-Telegraph Road|Dire Straits|67
-Soldier On|DI-RECT|51
-A Forest|The Cure|17
-The Sound of Silence|Disturbed|55
-Africa|Toto|50
-Child in Time|Deep Purple|85
-Shine On You Crazy Diamond|Pink Floyd|110
-Go Your Own Way|Fleetwood Mac|48
-Master of Puppets|Metallica|60
-Creep|Radiohead|51
-Over de muur|Klein Orkest|46
-Thunderstruck|AC/DC|18
-The Chain|Fleetwood Mac|38
-One|Metallica|50
-Lichtje branden|Suzan & Freek|38
-Purple Rain|Prince|49
-De waarheid|Marco Borsato|48
-In the End|Linkin Park|45
-The River|Bruce Springsteen|56
-In the Air Tonight|Phil Collins|47
-Smells Like Teen Spirit|Nirvana|22
-Heroes|David Bowie|30
-`.trim();
-
-const defaults = raw.split("\n").map(line => {
-  const [title, artist, start] = line.split("|");
-
-  return {
-    title,
-    artist,
-    start: Number(start),
-    uri: "",
-    done: false,
-    match: "Nog niet gekoppeld"
-  };
-});
-
-// ======================================
-// INSTELLINGEN EN OPSLAG
-// ======================================
-
-const $ = id => document.getElementById(id);
-
-// Zelfde opslagnaam als vorige versie.
-const key = "kerstbingo_final_v1";
-
-const redirect = location.origin + location.pathname;
-
-let songs;
-
-try {
-  const saved = JSON.parse(localStorage.getItem(key));
-
-  songs = Array.isArray(saved) && saved.length === 80
-    ? saved
-    : defaults;
-
-} catch {
-  songs = defaults;
-}
-
-let current = -1;
-
-let token = "";
-let refresh = "";
-let expiry = 0;
-
-let timer = null;
-let busy = false;
-let playbackSequence = 0;
-
-// Spotify mag even nodig hebben om een nieuw nummer te laden.
-const SEEK_DELAY_MS = 450;
-
-// Toegestane afwijking bij het controleren van de startpositie.
-const SEEK_TOLERANCE_MS = 3500;
-
-function save() {
-  localStorage.setItem(key, JSON.stringify(songs));
-}
-
-function status(text) {
-  $("status").textContent = text;
-}
-
-function safe(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[c]);
-}
-
-function wait(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-function update() {
-  $("now").textContent = current < 0
-    ? "Klaar voor de bingo?"
-    : songs[current].title + " · " + songs[current].artist;
-
-  $("count").textContent =
-    songs.filter(s => s.done).length +
-    " van 80 gespeeld";
-}
-
-function showSetup(on) {
-  $("playView").hidden = on;
-  $("setupView").hidden = !on;
-
-  $("tabPlay").setAttribute(
-    "aria-selected", String(!on)
-  );
-
-  $("tabSetup").setAttribute(
-    "aria-selected", String(on)
-  );
-}
-
-function render() {
-  const q = $("filter").value.toLowerCase();
-
-  $("list").innerHTML = songs
-    .map((s, i) => ({s, i}))
-    .filter(({s}) =>
-      (s.title + " " + s.artist)
-        .toLowerCase()
-        .includes(q)
-    )
-    .map(({s, i}) => `
-      <div class="item">
-
-        <b>${i + 1}. ${safe(s.title)}</b>
-        · ${safe(s.artist)}
-
-        <br>
-
-        <small class="muted">
-          ${safe(s.match || "Niet gekoppeld")}
-        </small>
-
-        <br>
-
-        <label>
-          Start:
-          <input
-            type="number"
-            data-i="${i}"
-            data-f="start"
-            min="0"
-            max="3600"
-            value="${s.start}"
-          >
-        </label>
-
-        <label>
-          Spotify URI:
-          <input
-            type="text"
-            data-i="${i}"
-            data-f="uri"
-            value="${safe(s.uri)}"
-            placeholder="spotify:track:..."
-          >
-        </label>
-
-        <button data-a="find" data-i="${i}">
-          Zoek opnieuw
-        </button>
-
-        <button data-a="test" data-i="${i}">
-          Test
-        </button>
-
-      </div>
-    `)
-    .join("");
-}
-
-// ======================================
-// SPOTIFY INLOGGEN
-// ======================================
-
-function b64(a) {
-  return btoa(String.fromCharCode(...a))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/g, "");
-}
-
-async function login() {
-  const id = $("client").value.trim();
-
-  if (!/^[A-Za-z0-9]{16,64}$/.test(id)) {
-    throw Error("Ongeldige Client ID");
-  }
-
-  localStorage.setItem("kerstbingo_client", id);
-
-  const verifier = b64(
-    crypto.getRandomValues(new Uint8Array(64))
-  );
-
-  const state = b64(
-    crypto.getRandomValues(new Uint8Array(16))
-  );
-
-  sessionStorage.setItem("verifier", verifier);
-  sessionStorage.setItem("state", state);
-
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(verifier)
-  );
-
-  location.href =
-    "https://accounts.spotify.com/authorize?" +
-    new URLSearchParams({
-      client_id: id,
-      response_type: "code",
-      redirect_uri: redirect,
-      scope:
-        "user-modify-playback-state user-read-playback-state",
-      state,
-      code_challenge_method: "S256",
-      code_challenge: b64(new Uint8Array(digest))
-    });
-}
-
-async function response(r) {
-  const text = await r.text();
-
-  if (!r.ok) {
-    throw Error(
-      "Spotify " + r.status +
-      ": " + text.slice(0, 150)
-    );
-  }
-
-  if (!text.trim()) {
-    return null;
-  }
-
-  const type = r.headers.get("content-type") || "";
-
-  if (!type.includes("json")) {
-    return null;
-  }
-
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw Error(
-      "Spotify antwoord is geen geldige JSON"
-    );
-  }
-}
-
-async function callback() {
-  const p = new URLSearchParams(location.search);
-
-  if (!p.has("code")) {
-    return;
-  }
-
-  if (
-    p.get("state") !==
-    sessionStorage.getItem("state")
-  ) {
-    throw Error("Loginstatus ongeldig");
-  }
-
-  const code = p.get("code");
-
-  history.replaceState({}, "", redirect);
-
-  const d = await response(await fetch(
-    "https://accounts.spotify.com/api/token",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type":
-          "application/x-www-form-urlencoded"
-      },
-      body: new URLSearchParams({
-        client_id: $("client").value,
-        grant_type: "authorization_code",
-        code,
-        redirect_uri: redirect,
-        code_verifier:
-          sessionStorage.getItem("verifier")
-      })
-    }
-  ));
-
-  token = d.access_token;
-  refresh = d.refresh_token;
-  expiry = Date.now() + d.expires_in * 1000;
-
-  $("auth").textContent = "Spotify verbonden";
-
-  await devices();
-}
-
-async function access() {
-  if (
-    token &&
-    Date.now() < expiry - 60000
-  ) {
-    return token;
-  }
-
-  if (!refresh) {
-    throw Error("Verbind eerst met Spotify");
-  }
-
-  const d = await response(await fetch(
-    "https://accounts.spotify.com/api/token",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type":
-          "application/x-www-form-urlencoded"
-      },
-      body: new URLSearchParams({
-        client_id: $("client").value,
-        grant_type: "refresh_token",
-        refresh_token: refresh
-      })
-    }
-  ));
-
-  token = d.access_token;
-  refresh = d.refresh_token || refresh;
-  expiry = Date.now() + d.expires_in * 1000;
-
-  return token;
-}
-
-async function api(path, method = "GET", body) {
-  return response(await fetch(
-    "https://api.spotify.com/v1" + path,
-    {
-      method,
-      headers: {
-        Authorization: "Bearer " + await access(),
-        ...(body
-          ? {"Content-Type": "application/json"}
-          : {})
-      },
-      ...(body
-        ? {body: JSON.stringify(body)}
-        : {})
-    }
-  ));
-}
-
-// ======================================
-// APPARATEN
-// ======================================
-
-async function devices() {
-  try {
-    const d = await api("/me/player/devices");
-
-    $("device").innerHTML =
-      '<option value="">Kies apparaat</option>' +
-      d.devices.map(x => `
-        <option
-          value="${safe(x.id)}"
-          ${x.is_active ? "selected" : ""}
-        >
-          ${safe(x.name)}
-        </option>
-      `).join("");
-
-    $("auth").textContent =
-      "Spotify verbonden; kies afspeelapparaat";
-
-  } catch (e) {
-    $("auth").textContent = e.message;
-  }
-}
-
-// ======================================
-// AUTOMATISCH KOPPELEN
-// ======================================
-
-function norm(s) {
-  return String(s || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
-}
-
-async function matchOne(i) {
-  const s = songs[i];
-
-  const q = s.title + " " + s.artist;
-
-  const d = await api(
-    "/search?" +
-    new URLSearchParams({
-      q,
-      type: "track",
-      limit: "10",
-      market: "NL"
-    })
-  );
-
-  const items = d?.tracks?.items || [];
-
-  if (!items.length) {
-    s.match = "Geen resultaat";
-    return false;
-  }
-
-  const title = norm(s.title);
-  const artist = norm(s.artist);
-
-  const ranked = items.map((t, j) => {
-    const tn = norm(t.name);
-
-    const an = norm(
-      t.artists.map(x => x.name).join(" ")
-    );
-
-    const titleScore = tn === title
-      ? 100
-      : (
-          tn.includes(title) ||
-          title.includes(tn)
-          ? 60
-          : 0
-        );
-
-    const artistScore =
-      an.includes(artist) ||
-      artist.includes(an)
-      ? 100
-      : 0;
-
-    return {
-      track: t,
-      score: titleScore + artistScore - j
-    };
-  }).sort((a, b) => b.score - a.score);
-
-  const best = ranked[0];
-
-  if (best.score < 50) {
-    s.match =
-      "Controle nodig: geen goede overeenkomst";
-    return false;
-  }
-
-  s.uri = best.track.uri;
-
-  s.match =
-    best.track.name + " · " +
-    best.track.artists
-      .map(x => x.name)
-      .join(", ");
-
-  return true;
-}
-
-async function bulk() {
-  if (busy) return;
-
-  busy = true;
-  $("bulk").disabled = true;
-
-  let ok = 0;
-
-  try {
-    for (let i = 0; i < songs.length; i++) {
-
-      // Bestaande koppelingen overslaan.
-      if (songs[i].uri) {
-        ok++;
-        continue;
-      }
-
-      try {
-        if (await matchOne(i)) {
-          ok++;
-        }
-
-      } catch (e) {
-        songs[i].match = "Fout: " + e.message;
-
-        if (e.message.includes("429")) {
-          $("bulkStatus").textContent =
-            "Spotify beperkt tijdelijk aanvragen.";
-          break;
-        }
-      }
-
-      save();
-
-      $("bulkStatus").textContent =
-        (i + 1) + "/80 verwerkt · " +
-        ok + " gekoppeld";
-
-      await wait(350);
-    }
-
-    render();
-
-    $("bulkStatus").textContent =
-      ok + " van 80 nummers gekoppeld";
-
-  } finally {
-    busy = false;
-    $("bulk").disabled = false;
-  }
-}
-
-// ======================================
-// NIEUWE AFSPEELTECHNIEK
-// ======================================
-
-// Controleer of Spotify het juiste nummer afspeelt.
-async function getPlayback() {
-  return await api("/me/player");
-}
-
-// Spring expliciet naar een tijdstip.
-async function seekTo(positionMs) {
-  const deviceId = $("device").value;
-
-  const path =
-    "/me/player/seek?" +
-    new URLSearchParams({
-      position_ms: String(positionMs),
-      device_id: deviceId
-    });
-
-  await api(path, "PUT");
-}
-
-// Controleer en corrigeer de startpositie.
-async function ensurePosition(
-  trackUri,
-  positionMs,
-  sequence
-) {
-  // Geef Spotify tijd om het nieuwe nummer te laden.
-  await wait(SEEK_DELAY_MS);
-
-  for (let attempt = 1; attempt <= 3; attempt++) {
-
-    if (sequence !== playbackSequence) {
-      return false;
-    }
-
-    // Spring naar de gewenste positie.
-    await seekTo(positionMs);
-
-    // Wacht kort tot Spotify de opdracht verwerkt.
-    await wait(350);
-
-    const playback = await getPlayback();
-
-    if (!playback) {
-      await wait(400);
-      continue;
-    }
-
-    const actualUri = playback.item?.uri;
-    const actualPosition = playback.progress_ms;
-
-    const correctTrack =
-      actualUri === trackUri;
-
-    const correctPosition =
-      typeof actualPosition === "number" &&
-      Math.abs(actualPosition - positionMs) <=
-        SEEK_TOLERANCE_MS;
-
-    if (correctTrack && correctPosition) {
-      return true;
-    }
-
-    await wait(400);
-  }
-
-  return false;
-}
-
-// Pauzeren.
-async function pause(sequence = null) {
-  if (
-    sequence !== null &&
-    sequence !== playbackSequence
-  ) {
-    return;
-  }
-
-  clearTimeout(timer);
-  timer = null;
-
-  try {
-    await api(
-      "/me/player/pause?device_id=" +
-      encodeURIComponent($("device").value),
-      "PUT"
-    );
-
-    status("Gepauzeerd");
-
-  } catch (e) {
-    status(e.message);
-  }
-}
-
-// Afspelen.
-async function play(i, mark) {
-  if (busy) return;
-
-  const s = songs[i];
-
-  if (
-    !s ||
-    !/^spotify:track:[A-Za-z0-9]+$/.test(s.uri)
-  ) {
-    return status(
-      "Dit nummer is nog niet gekoppeld"
-    );
-  }
-
-  if (!$("device").value) {
-    return status(
-      "Kies eerst je Spotify-apparaat"
-    );
-  }
-
-  busy = true;
-
-  clearTimeout(timer);
-  timer = null;
-
-  const sequence = ++playbackSequence;
-
-  try {
-    const startMs = Math.round(
-      Math.max(0, Number(s.start) || 0) * 1000
-    );
-
-    status(
-      "Spotify voorbereiden: " + s.title
-    );
-
-    // Stap 1: start het juiste nummer.
-    await api(
-      "/me/player/play?device_id=" +
-      encodeURIComponent($("device").value),
-      "PUT",
-      {
-        uris: [s.uri],
-        position_ms: startMs
-      }
-    );
-
-    // Stap 2: controleer en corrigeer de startpositie.
-    const positionCorrect = await ensurePosition(
-      s.uri,
-      startMs,
-      sequence
-    );
-
-    if (sequence !== playbackSequence) {
-      return;
-    }
-
-    if (!positionCorrect) {
-      // Voorkom dat een onjuist fragment doorspeelt.
-      await pause();
-
-      status(
-        "Spotify kon de startpositie niet bevestigen. " +
-        "Probeer hetzelfde nummer opnieuw."
-      );
-
-      return;
-    }
-
-    // Stap 3: registreer het nummer.
-    current = i;
-
-    if (mark) {
-      s.done = true;
-    }
-
-    save();
-    update();
-
-    const seconds = Math.max(
-      5,
-      Math.min(
-        90,
-        Number($("length").value) || 25
-      )
-    );
-
-    status(
-      "Speelt " + s.title +
-      " vanaf " + s.start +
-      " seconden · " +
-      seconds + " seconden"
-    );
-
-    // Stap 4: start pas nu de fragmenttimer.
-    timer = setTimeout(
-      () => pause(sequence),
-      seconds * 1000
-    );
-
-  } catch (e) {
-    status(e.message);
-
-  } finally {
-    busy = false;
-  }
-}
-
-// ======================================
-// WILLEKEURIG NUMMER
-// ======================================
-
-function next() {
-  const options = songs
-    .map((s, i) =>
-      !s.done && s.uri ? i : -1
-    )
-    .filter(i => i >= 0);
-
-  if (!options.length) {
-    return status(
-      "Geen gekoppelde, ongespeelde nummers meer."
-    );
-  }
-
-  const randomIndex =
-    Math.floor(Math.random() * options.length);
-
-  play(options[randomIndex], true);
-}
-
-// ======================================
-// KNOPPEN
-// ======================================
-
-$("tabPlay").onclick =
-  () => showSetup(false);
-
-$("tabSetup").onclick =
-  () => showSetup(true);
-
-$("client").value =
-  localStorage.getItem("kerstbingo_client") || "";
-
-$("login").onclick =
-  () => login().catch(
-    e => $("auth").textContent = e.message
-  );
-
-$("devices").onclick = devices;
-
-$("bulk").onclick = bulk;
-
-$("next").onclick = next;
-
-$("again").onclick = () => {
-  if (current >= 0) {
-    play(current, false);
-  }
-};
-
-$("pause").onclick = () => {
-  playbackSequence++;
-  pause();
-};
-
-$("filter").oninput = render;
-
-// ======================================
-// STARTTIJDEN EN LINKS OPSLAAN
-// ======================================
-
-$("list").addEventListener("change", e => {
-  const i = Number(e.target.dataset.i);
-  const field = e.target.dataset.f;
-
-  if (!songs[i] || !field) {
-    return;
-  }
-
-  let value = e.target.value;
-
-  if (field === "start") {
-    value = Math.max(
-      0,
-      Math.min(
-        3600,
-        Number(value) || 0
-      )
-    );
-  }
-
-  if (field === "uri") {
-    const match = String(value).match(
-      /(?:open\.spotify\.com\/track\/|spotify:track:)([A-Za-z0-9]+)/
-    );
-
-    if (match) {
-      value = "spotify:track:" + match[1];
-    }
-  }
-
-  songs[i][field] = value;
-
-  save();
-  render();
-});
-
-// ======================================
-// NUMMERS TESTEN
-// ======================================
-
-$("list").addEventListener("click", async e => {
-  const button = e.target.closest("button");
-
-  if (!button) {
-    return;
-  }
-
-  const i = Number(button.dataset.i);
-
-  if (button.dataset.a === "test") {
-    play(i, false);
-  }
-
-  if (button.dataset.a === "find") {
-    try {
-      await matchOne(i);
-      save();
-      render();
-
-    } catch (e) {
-      $("bulkStatus").textContent = e.message;
-    }
-  }
-});
-
-// ======================================
-// RESET
-// ======================================
-
-$("reset").onclick = () => {
-  if (confirm("Gespeelde nummers resetten?")) {
-    songs.forEach(s => s.done = false);
-
-    save();
-    update();
-    render();
-  }
-};
-
-// ======================================
-// BACK-UP
-// ======================================
-
-$("export").onclick = () => {
-  const blob = new Blob(
-    [JSON.stringify(songs, null, 2)],
-    {type: "application/json"}
-  );
-
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-
-  a.href = url;
-  a.download = "kerstbingo-backup.json";
-  a.click();
-
-  setTimeout(
-    () => URL.revokeObjectURL(url),
-    1000
-  );
-};
-
-$("import").onchange = async e => {
-  try {
-    const data = JSON.parse(
-      await e.target.files[0].text()
-    );
-
-    if (
-      !Array.isArray(data) ||
-      data.length !== 80
-    ) {
-      throw Error("Ongeldige back-up");
-    }
-
-    songs = data;
-
-    save();
-    render();
-    update();
-
-    $("bulkStatus").textContent =
-      "Back-up geïmporteerd";
-
-  } catch (err) {
-    $("bulkStatus").textContent =
-      err.message;
-  }
-};
-
-// ======================================
-// START
-// ======================================
-
-render();
-update();
-
-callback().catch(
-  e => $("auth").textContent = e.message
-);
-
-</script>
-</body>
-</html>
+// DEFINITIEVE LIJST: 45 NUMMERS
+// Titel | Artiest | Starttijd | Spotify ID
+// ======
