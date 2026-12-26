@@ -1,82 +1,34 @@
 <!doctype html>
 <html lang="nl">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kerstbingo DJ</title>
 <style>
-body {
-  font: 16px system-ui,sans-serif;
-  background:#f8f5ef;
-  color:#173c2a;
-  max-width:760px;
-  margin:auto;
-  padding:16px;
-}
-section {
-  background:white;
-  padding:20px;
-  border-radius:16px;
-  margin:14px 0;
-}
-button,input,select {
-  font:inherit;
-  padding:11px;
-  border-radius:9px;
-  margin:4px;
-  border:1px solid #c9d4cc;
-}
-button {
-  background:#146344;
-  color:white;
-  border:0;
-  cursor:pointer;
-}
-button:disabled {opacity:.45}
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline:3px solid orange;
-}
-.big {
-  width:100%;
-  font-size:1.1rem;
-  padding:18px;
-}
-.row {
-  display:flex;
-  flex-wrap:wrap;
-  gap:6px;
-}
-.item {
-  border-top:1px solid #ddd;
-  padding:12px 0;
-}
-.muted {color:#637469}
-input[type=number] {width:75px}
-input[type=text] {max-width:90%}
-#status {white-space:pre-wrap}
-nav {display:flex;gap:6px}
-nav button {flex:1}
-nav button[aria-selected=true] {background:#10452e}
-[hidden] {display:none!important}
-#historyList li {
-  margin-bottom:9px;
-  padding:5px 0;
-}
-#historyPanel {
-  border-top:1px solid #d7e5da;
-  margin-top:20px;
-  padding-top:10px;
-}
-@media(prefers-color-scheme:dark) {
-  body {background:#182b20;color:#f3f5f2}
-  section {background:#2b4033}
-  .muted {color:#c4d0c5}
-  input,select {
-    background:#1c3024;
-    color:white;
-  }
+body{font:16px system-ui,sans-serif;background:#f8f5ef;color:#173c2a;max-width:760px;margin:auto;padding:16px}
+section{background:white;padding:20px;border-radius:16px;margin:14px 0}
+button,input,select{font:inherit;padding:11px;border-radius:9px;margin:4px;border:1px solid #c9d4cc}
+button{background:#146344;color:white;border:0;cursor:pointer}
+button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid orange}
+.big{width:100%;font-size:1.1rem;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.item{border-top:1px solid #ddd;padding:12px 0}
+.muted{color:#637469}
+input[type=number]{width:75px}
+input[type=text]{max-width:90%}
+#status{white-space:pre-wrap}
+nav{display:flex;gap:6px}
+nav button{flex:1}
+nav button[aria-selected=true]{background:#10452e}
+[hidden]{display:none!important}
+#historyPanel{border-top:1px solid #d7e5da;margin-top:20px;padding-top:10px}
+#historyList li{margin-bottom:9px;padding:5px 0}
+@media(prefers-color-scheme:dark){
+ body{background:#182b20;color:#f3f5f2}
+ section{background:#2b4033}
+ .muted{color:#c4d0c5}
+ input,select{background:#1c3024;color:white}
 }
 </style>
 </head>
@@ -85,104 +37,499 @@ nav button[aria-selected=true] {background:#10452e}
 <h1>🎄 Kerstbingo DJ</h1>
 
 <nav>
-  <button id="tabPlay" aria-selected="true">
-    🎲 Spelen
-  </button>
-  <button id="tabSetup" aria-selected="false">
-    ⚙️ Voorbereiden
-  </button>
+<button type="button" id="tabPlay" aria-selected="true">🎲 Spelen</button>
+<button type="button" id="tabSetup" aria-selected="false">⚙️ Voorbereiden</button>
 </nav>
 
 <section id="playView">
-  <h2 id="now">Klaar voor de bingo?</h2>
-  <p id="status" aria-live="polite">
-    Klaar om muziek af te spelen.
-  </p>
-
-  <button class="big" id="next">
-    ▶ Volgend willekeurig nummer
-  </button>
-
-  <div class="row">
-    <button id="again">↻ Nogmaals</button>
-    <button id="pause">⏸ Pauze</button>
-  </div>
-
-  <p id="count">0 van 45 gespeeld</p>
-
-  <p class="muted">
-    Een nummer wordt na succesvol starten automatisch
-    als gespeeld geregistreerd.
-  </p>
-
-  <div id="historyPanel">
-    <h3>🎵 Afgespeelde nummers</h3>
-    <p id="historyCount" class="muted">
-      Nog geen nummers afgespeeld.
-    </p>
-    <ol id="historyList" aria-live="polite"></ol>
-  </div>
+<h2 id="now">Klaar voor de bingo?</h2>
+<p id="status" aria-live="polite">Klaar om muziek af te spelen.</p>
+<button type="button" class="big" id="next">▶ Volgend willekeurig nummer</button>
+<div class="row">
+<button type="button" id="again">↻ Nogmaals</button>
+<button type="button" id="pause">⏸ Pauze</button>
+</div>
+<p id="count">0 van 45 gespeeld</p>
+<p class="muted">Een nummer wordt na succesvol starten automatisch als gespeeld geregistreerd.</p>
+<div id="historyPanel">
+<h3>🎵 Afgespeelde nummers</h3>
+<p id="historyCount" class="muted">Nog geen nummers afgespeeld.</p>
+<ol id="historyList" aria-live="polite"></ol>
+</div>
 </section>
 
 <section id="setupView" hidden>
-  <h2>Spotify verbinden</h2>
+<h2>Spotify verbinden</h2>
+<p>Gebruik je bestaande Spotify Developer-app.</p>
+<p>Redirect URI: <code>https://manonu.github.io/kerstbingo/</code></p>
+<input id="client" placeholder="Client ID" size="36">
+<button type="button" id="login">Spotify verbinden</button>
+<p id="auth">Niet verbonden</p>
+<select id="device"><option value="">Kies Spotify-apparaat</option></select>
+<button type="button" id="devices">Apparaten verversen</button>
 
-  <p>Gebruik je bestaande Spotify Developer-app.</p>
+<h2>Nummers automatisch koppelen</h2>
+<p class="muted">Alle 45 artiesten zijn vooraf gekozen. Bestaande koppelingen blijven bewaard.</p>
+<button type="button" id="bulk">🔎 Koppel ontbrekende nummers</button>
+<p id="bulkStatus" aria-live="polite">Nog niet gestart</p>
 
-  <p>
-    Redirect URI:
-    <code>https://manonu.github.io/kerstbingo/</code>
-  </p>
+<label>Fragmentlengte:
+<input id="length" type="number" min="5" max="90" value="25">
+seconden</label>
 
-  <input id="client" placeholder="Client ID" size="36">
-  <button id="login">Spotify verbinden</button>
+<p><button type="button" id="export">Back-up downloaden</button></p>
+<label>Back-up importeren <input id="import" type="file" accept=".json"></label>
+<p><button type="button" id="reset">Gespeelde markeringen wissen</button></p>
 
-  <p id="auth">Niet verbonden</p>
-
-  <select id="device">
-    <option value="">Kies Spotify-apparaat</option>
-  </select>
-
-  <button id="devices">Apparaten verversen</button>
-
-  <h2>Nummers automatisch koppelen</h2>
-  <p class="muted">
-    Alle 45 artiesten zijn vooraf gekozen.
-    Bestaande koppelingen blijven bewaard.
-  </p>
-
-  <button id="bulk">🔎 Koppel ontbrekende nummers</button>
-  <p id="bulkStatus" aria-live="polite">Nog niet gestart</p>
-
-  <label>
-    Fragmentlengte:
-    <input id="length" type="number"
-      min="5" max="90" value="25">
-    seconden
-  </label>
-
-  <p>
-    <button id="export">Back-up downloaden</button>
-  </p>
-
-  <label>
-    Back-up importeren
-    <input id="import" type="file" accept=".json">
-  </label>
-
-  <p>
-    <button id="reset">Gespeelde markeringen wissen</button>
-  </p>
-
-  <h2>Uitvoeringen en starttijden</h2>
-  <input id="filter" placeholder="Zoek nummer">
-  <div id="list"></div>
+<h2>Uitvoeringen en starttijden</h2>
+<input id="filter" placeholder="Zoek nummer">
+<div id="list"></div>
 </section>
 
 <script>
 "use strict";
 
-// ======================================
-// DEFINITIEVE LIJST: 45 NUMMERS
-// Titel | Artiest | Starttijd | Spotify ID
-// ======
+// Definitieve muzieklijst: titel | artiest | starttijd | Spotify-ID
+const raw=`
+All I Want for Christmas Is You|Mariah Carey|45|0bYg9bo50gSsH3LtXe2SQn
+Last Christmas|Wham!|52|2FRnf9qhLbvw8fu4IBXx78
+Jingle Bells|Frank Sinatra|0|4KV9bM7a1KDc7b7OakFZic
+Feliz Navidad|José Feliciano|26|0oPdaY4dXtc3ZsaG17V972
+Driving Home for Christmas|Chris Rea|49|3Z3QhZAZpqwZa1phsbQ3JZ
+Santa Tell Me|Ariana Grande|43|0lizgQ7Qw35od7CYaoMBZb
+Rockin' Around the Christmas Tree|Brenda Lee|12|2EjXfH91m7f8HiJN1yQg97
+Winter Wonderland|Michael Bublé|18|2rMK6uQxoSGYWOXtzPUY4Z
+Let It Snow|Dean Martin|12|2uFaJJtFpPDc5Pa95XzTvg
+White Christmas|Bing Crosby|22|3hScEmuagcQ0TvoJa5oFyI
+Santa Claus Is Coming to Town|Jackson 5|17|2QpN1ZVw8eJO5f7WcvUA1k
+Do They Know It's Christmas?|Band Aid|51|4Yg2w0P29BBBMixyeNjDtj
+Wonderful Christmastime|Paul McCartney|39|593gzEGKpKo1szwQC0qkX2
+It's Beginning to Look a Lot Like Christmas|Michael Bublé|25|3it2BvJfyhPEWF3kD2TZJ1
+Mary's Boy Child|Boney M.|16|3Fi1Omhrp7yzJOCbhzhpLk
+Happy Xmas (War Is Over)|John Lennon|47|4hAkwE0k1MlzDoOIf9J8ty
+Underneath the Tree|Kelly Clarkson|44|3nAp4IvdMPPWEH9uuXFFV5
+Step Into Christmas|Elton John|30|6sBWmE23q6xQHlnEZ8jYPT
+Merry Xmas Everybody|Slade|18|3noyDtJyrCdjFy2sPTqS8p
+Wonderful Life|Smith & Burrows|43|2l9HDZnaCCaPxhL4fPWScK
+Bohemian Rhapsody|Queen|55|2JiDi0qAXsPwhPqA2qaKGt
+Piano Man|Billy Joel|54|70C4NyhjD5OZUMzvWZ3njJ
+Hotel California|Eagles|55|40riOy7x9W7GXjyGp4pjAv
+Fix You|Coldplay|55|7LVHVU3tWfcxj5aiPFEW4Q
+Roller Coaster|Danny Vera|52|5B5YKjgne3TZzNpMsN9aj1
+Black|Pearl Jam|50|5Xak5fmy089t0FYmh3VJiY
+Stairway to Heaven|Led Zeppelin|54|5CQ30WqJwcep0pYcV4AMNc
+Avond|Boudewijn de Groot|53|3n3F07lHLyRKwqg4q64eYA
+Radar Love|Golden Earring|24|4Zau4QvgyxWiWQ5KQrwL43
+Wish You Were Here|Pink Floyd|50|6mFkJmJqdDVQ1REhVfGgd1
+Nothing Else Matters|Metallica|56|6QAsrXPnMSXIbV0yEJHlEX
+Brothers in Arms|Dire Straits|52|5t3ClpjiJUTCHKODTPrW8i
+Sultans of Swing|Dire Straits|40|37Tmv4NnfQeb0ZgUC4fOJj
+Love of My Life|Queen|48|0xcWxI1fUxfD6LrrljUH7L
+Comfortably Numb|Pink Floyd|70|5HNCy40Ni5BZJFw1TKzRsC
+November Rain|Guns N' Roses|83|3YRCqOhFifThpSRFJ1VWFM
+God Only Knows|The Beach Boys|23|0ObrXLrfrqJUNc8RfmIBHP
+Oceaan|Racoon|45|4SNHu8Kd0AiTkwexde6eB8
+Telegraph Road|Dire Straits|67|0Bg100ruK1ZD7H96rNo6fR
+Soldier On|DI-RECT|51|4E2mMzGLRPfbMfzJY3hLPk
+A Forest|The Cure|17|4iVTSRiJAA18d3QglhyJ6Q
+The Sound of Silence|Disturbed|55|1Cj2vqUwlJVG27gJrun92y
+Africa|Toto|50|2374M0fQpWi3dLnB54qaLX
+Child in Time|Deep Purple|85|4KFNmMV1tXCobxrtP9v8Yw
+Shine On You Crazy Diamond|Pink Floyd|110|6pnwfWyaWjQiHCKTiZLItr
+`.trim();
+
+const defaults=raw.split("\n").map(line=>{
+ const [title,artist,start,id]=line.split("|");
+ return {title,artist,start:Number(start),
+ uri:"spotify:track:"+id,done:false,
+ match:title+" · "+artist};
+});
+
+const $=id=>document.getElementById(id);
+const key="kerstbingo_final_v4_45";
+const historyKey="kerstbingo_history_v4_45";
+const redirect=location.origin+location.pathname;
+
+let songs;
+try{
+ const saved=JSON.parse(localStorage.getItem(key));
+ songs=Array.isArray(saved)&&saved.length===45&&
+ defaults.every((s,i)=>saved[i]?.title===s.title)
+ ?saved:defaults.map(s=>({...s}));
+}catch{
+ songs=defaults.map(s=>({...s}));
+}
+
+let playedHistory=[];
+try{
+ const saved=JSON.parse(localStorage.getItem(historyKey));
+ const valid=new Set(songs.map(s=>s.title));
+ if(Array.isArray(saved)){
+  playedHistory=[...new Set(saved.filter(t=>
+   typeof t==="string"&&valid.has(t)))];
+ }
+}catch{playedHistory=[];}
+
+let current=-1,token="",refresh="",expiry=0,timer=null;
+let busy=false,playbackSequence=0;
+const SEEK_DELAY_MS=450,SEEK_TOLERANCE_MS=3500;
+
+function save(){localStorage.setItem(key,JSON.stringify(songs));}
+function status(text){$("status").textContent=text;}
+function wait(ms){return new Promise(r=>setTimeout(r,ms));}
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"}[c]));
+}
+
+function renderHistory(){
+ $("historyList").replaceChildren();
+ for(const title of playedHistory){
+  const s=songs.find(x=>x.title===title);
+  if(!s)continue;
+  const li=document.createElement("li");
+  li.textContent=s.title+" · "+s.artist;
+  $("historyList").appendChild(li);
+ }
+ $("historyCount").textContent=playedHistory.length
+ ?playedHistory.length+" van 45 nummers afgespeeld (op volgorde)"
+ :"Nog geen nummers afgespeeld.";
+}
+function recordPlayed(s){
+ if(!playedHistory.includes(s.title)){
+  playedHistory.push(s.title);
+  localStorage.setItem(historyKey,JSON.stringify(playedHistory));
+ }
+ renderHistory();
+}
+function clearHistory(){
+ playedHistory=[];
+ localStorage.removeItem(historyKey);
+ renderHistory();
+}
+function update(){
+ $("now").textContent=current<0?"Klaar voor de bingo?":
+ songs[current].title+" · "+songs[current].artist;
+ $("count").textContent=songs.filter(s=>s.done).length+
+ " van 45 gespeeld";
+}
+function showSetup(on){
+ $("playView").hidden=on;
+ $("setupView").hidden=!on;
+ $("tabPlay").setAttribute("aria-selected",String(!on));
+ $("tabSetup").setAttribute("aria-selected",String(on));
+}
+function render(){
+ const q=$("filter").value.toLowerCase();
+ $("list").innerHTML=songs.map((s,i)=>({s,i}))
+ .filter(({s})=>(s.title+" "+s.artist).toLowerCase().includes(q))
+ .map(({s,i})=>`
+ <div class="item">
+ <b>${i+1}. ${safe(s.title)}</b> · ${safe(s.artist)}<br>
+ <small class="muted">${safe(s.match||"Niet gekoppeld")}</small><br>
+ <label>Start:
+ <input type="number" data-i="${i}" data-f="start"
+ min="0" max="3600" value="${s.start}"></label>
+ <label>Spotify URI:
+ <input type="text" data-i="${i}" data-f="uri"
+ value="${safe(s.uri)}"></label>
+ <button type="button" data-a="find" data-i="${i}">
+ Zoek opnieuw</button>
+ <button type="button" data-a="test" data-i="${i}">
+ Test</button>
+ </div>`).join("");
+}
+
+function b64(a){
+ return btoa(String.fromCharCode(...a))
+ .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
+}
+async function login(){
+ const id=$("client").value.trim();
+ if(!/^[A-Za-z0-9]{16,64}$/.test(id))
+ throw Error("Ongeldige Client ID");
+ localStorage.setItem("kerstbingo_client",id);
+ const verifier=b64(crypto.getRandomValues(new Uint8Array(64)));
+ const state=b64(crypto.getRandomValues(new Uint8Array(16)));
+ sessionStorage.setItem("verifier",verifier);
+ sessionStorage.setItem("state",state);
+ const digest=await crypto.subtle.digest("SHA-256",
+ new TextEncoder().encode(verifier));
+ location.href="https://accounts.spotify.com/authorize?"+
+ new URLSearchParams({
+ client_id:id,response_type:"code",redirect_uri:redirect,
+ scope:"user-modify-playback-state user-read-playback-state",
+ state,code_challenge_method:"S256",
+ code_challenge:b64(new Uint8Array(digest))});
+}
+async function response(r){
+ const text=await r.text();
+ if(!r.ok)throw Error("Spotify "+r.status+": "+text.slice(0,150));
+ if(!text.trim())return null;
+ if(!(r.headers.get("content-type")||"").includes("json"))
+ return null;
+ return JSON.parse(text);
+}
+async function callback(){
+ const p=new URLSearchParams(location.search);
+ if(!p.has("code"))return;
+ if(p.get("state")!==sessionStorage.getItem("state"))
+ throw Error("Loginstatus ongeldig");
+ const code=p.get("code");
+ history.replaceState({},"",redirect);
+ const d=await response(await fetch(
+ "https://accounts.spotify.com/api/token",{
+ method:"POST",
+ headers:{"Content-Type":"application/x-www-form-urlencoded"},
+ body:new URLSearchParams({
+ client_id:$("client").value,
+ grant_type:"authorization_code",code,
+ redirect_uri:redirect,
+ code_verifier:sessionStorage.getItem("verifier")})}));
+ token=d.access_token;
+ refresh=d.refresh_token;
+ expiry=Date.now()+d.expires_in*1000;
+ $("auth").textContent="Spotify verbonden";
+ await devices();
+}
+async function access(){
+ if(token&&Date.now()<expiry-60000)return token;
+ if(!refresh)throw Error("Verbind eerst met Spotify");
+ const d=await response(await fetch(
+ "https://accounts.spotify.com/api/token",{
+ method:"POST",
+ headers:{"Content-Type":"application/x-www-form-urlencoded"},
+ body:new URLSearchParams({
+ client_id:$("client").value,
+ grant_type:"refresh_token",
+ refresh_token:refresh})}));
+ token=d.access_token;
+ refresh=d.refresh_token||refresh;
+ expiry=Date.now()+d.expires_in*1000;
+ return token;
+}
+async function api(path,method="GET",body){
+ return response(await fetch("https://api.spotify.com/v1"+path,{
+ method,
+ headers:{Authorization:"Bearer "+await access(),
+ ...(body?{"Content-Type":"application/json"}:{})},
+ ...(body?{body:JSON.stringify(body)}:{})}));
+}
+async function devices(){
+ try{
+  const d=await api("/me/player/devices");
+  $("device").innerHTML='<option value="">Kies apparaat</option>'+
+  d.devices.map(x=>`<option value="${safe(x.id)}"
+  ${x.is_active?"selected":""}>${safe(x.name)}</option>`).join("");
+  $("auth").textContent="Spotify verbonden; kies afspeelapparaat";
+ }catch(e){$("auth").textContent=e.message;}
+}
+function norm(s){
+ return String(s||"").normalize("NFD")
+ .replace(/[\u0300-\u036f]/g,"").toLowerCase()
+ .replace(/[^a-z0-9]/g,"");
+}
+async function matchOne(i){
+ const s=songs[i];
+ const d=await api("/search?"+new URLSearchParams({
+ q:s.title+" "+s.artist,type:"track",limit:"10",market:"NL"}));
+ const items=d?.tracks?.items||[];
+ if(!items.length){s.match="Geen resultaat";return false;}
+ const title=norm(s.title),artist=norm(s.artist);
+ const ranked=items.map((t,j)=>{
+  const tn=norm(t.name);
+  const an=norm(t.artists.map(x=>x.name).join(" "));
+  const ts=tn===title?100:
+  (tn.includes(title)||title.includes(tn)?60:0);
+  const as=an.includes(artist)||artist.includes(an)?100:0;
+  return {track:t,score:ts+as-j};
+ }).sort((a,b)=>b.score-a.score);
+ if(ranked[0].score<50){
+  s.match="Controle nodig";return false;
+ }
+ const best=ranked[0].track;
+ s.uri=best.uri;
+ s.match=best.name+" · "+best.artists.map(x=>x.name).join(", ");
+ return true;
+}
+async function bulk(){
+ if(busy)return;
+ busy=true;$("bulk").disabled=true;
+ let ok=0;
+ try{
+  for(let i=0;i<songs.length;i++){
+   if(songs[i].uri){ok++;continue;}
+   try{if(await matchOne(i))ok++;}
+   catch(e){
+    songs[i].match="Fout: "+e.message;
+    if(e.message.includes("429")){
+     $("bulkStatus").textContent=
+     "Spotify beperkt tijdelijk aanvragen.";break;
+    }
+   }
+   save();
+   $("bulkStatus").textContent=
+   (i+1)+"/45 verwerkt · "+ok+" gekoppeld";
+   await wait(350);
+  }
+  render();
+  $("bulkStatus").textContent=ok+" van 45 nummers gekoppeld";
+ }finally{busy=false;$("bulk").disabled=false;}
+}
+
+async function getPlayback(){return api("/me/player");}
+async function seekTo(positionMs){
+ await api("/me/player/seek?"+new URLSearchParams({
+ position_ms:String(positionMs),
+ device_id:$("device").value}),"PUT");
+}
+async function ensurePosition(uri,ms,sequence){
+ await wait(SEEK_DELAY_MS);
+ for(let n=0;n<3;n++){
+  if(sequence!==playbackSequence)return false;
+  await seekTo(ms);
+  await wait(350);
+  const p=await getPlayback();
+  if(p&&p.item?.uri===uri&&
+   typeof p.progress_ms==="number"&&
+   Math.abs(p.progress_ms-ms)<=SEEK_TOLERANCE_MS)
+   return true;
+  await wait(400);
+ }
+ return false;
+}
+async function pause(sequence=null){
+ if(sequence!==null&&sequence!==playbackSequence)return;
+ clearTimeout(timer);timer=null;
+ try{
+  await api("/me/player/pause?device_id="+
+  encodeURIComponent($("device").value),"PUT");
+  status("Gepauzeerd");
+ }catch(e){status(e.message);}
+}
+async function play(i,mark){
+ if(busy)return;
+ const s=songs[i];
+ if(!s||!/^spotify:track:[A-Za-z0-9]+$/.test(s.uri))
+ return status("Dit nummer is nog niet gekoppeld");
+ if(!$("device").value)
+ return status("Kies eerst je Spotify-apparaat");
+ busy=true;clearTimeout(timer);timer=null;
+ const sequence=++playbackSequence;
+ try{
+  const ms=Math.round(Math.max(0,Number(s.start)||0)*1000);
+  status("Spotify voorbereiden: "+s.title);
+  await api("/me/player/play?device_id="+
+  encodeURIComponent($("device").value),"PUT",{
+  uris:[s.uri],position_ms:ms});
+  const correct=await ensurePosition(s.uri,ms,sequence);
+  if(sequence!==playbackSequence)return;
+  if(!correct){
+   await pause();
+   status("Spotify kon de startpositie niet bevestigen. "+
+   "Probeer hetzelfde nummer opnieuw.");
+   return;
+  }
+  current=i;
+  if(mark){s.done=true;recordPlayed(s);}
+  save();update();
+  const seconds=Math.max(5,Math.min(90,
+   Number($("length").value)||25));
+  status("Speelt "+s.title+" vanaf "+s.start+
+   " seconden · "+seconds+" seconden");
+  timer=setTimeout(()=>pause(sequence),seconds*1000);
+ }catch(e){status(e.message);}
+ finally{busy=false;}
+}
+function next(){
+ const options=songs.map((s,i)=>!s.done&&s.uri?i:-1)
+ .filter(i=>i>=0);
+ if(!options.length)
+ return status("Geen gekoppelde, ongespeelde nummers meer.");
+ play(options[Math.floor(Math.random()*options.length)],true);
+}
+
+// Alle knoppen koppelen na laden van de pagina
+function initializeApp(){
+ $("tabPlay").addEventListener("click",()=>showSetup(false));
+ $("tabSetup").addEventListener("click",()=>showSetup(true));
+ $("client").value=localStorage.getItem("kerstbingo_client")||"";
+ $("login").addEventListener("click",()=>
+  login().catch(e=>$("auth").textContent=e.message));
+ $("devices").addEventListener("click",devices);
+ $("bulk").addEventListener("click",bulk);
+ $("next").addEventListener("click",next);
+ $("again").addEventListener("click",()=>{
+  if(current>=0)play(current,false);
+ });
+ $("pause").addEventListener("click",()=>{
+  playbackSequence++;pause();
+ });
+ $("filter").addEventListener("input",render);
+
+ $("list").addEventListener("change",e=>{
+  const i=Number(e.target.dataset.i);
+  const f=e.target.dataset.f;
+  if(!songs[i]||!f)return;
+  let v=e.target.value;
+  if(f==="start")v=Math.max(0,Math.min(3600,Number(v)||0));
+  if(f==="uri"){
+   const m=String(v).match(
+   /(?:open\.spotify\.com\/track\/|spotify:track:)([A-Za-z0-9]+)/);
+   if(m)v="spotify:track:"+m[1];
+  }
+  songs[i][f]=v;save();render();
+ });
+
+ $("list").addEventListener("click",async e=>{
+  const b=e.target.closest("button");
+  if(!b)return;
+  const i=Number(b.dataset.i);
+  if(b.dataset.a==="test")play(i,false);
+  if(b.dataset.a==="find"){
+   try{await matchOne(i);save();render();}
+   catch(err){$("bulkStatus").textContent=err.message;}
+  }
+ });
+
+ $("reset").addEventListener("click",()=>{
+  if(confirm("Gespeelde nummers resetten?")){
+   songs.forEach(s=>s.done=false);
+   clearHistory();save();update();render();
+  }
+ });
+
+ $("export").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(songs,null,2)],
+  {type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="kerstbingo-backup.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
+
+ $("import").addEventListener("change",async e=>{
+  try{
+   const data=JSON.parse(await e.target.files[0].text());
+   if(!Array.isArray(data)||data.length!==45||
+    !defaults.every((s,i)=>data[i]?.title===s.title))
+    throw Error("Back-up hoort niet bij de lijst van 45 nummers");
+   songs=data;clearHistory();current=-1;
+   save();render();update();
+   $("bulkStatus").textContent="Back-up geïmporteerd";
+  }catch(err){$("bulkStatus").textContent=err.message;}
+ });
+
+ render();update();renderHistory();
+ callback().catch(e=>$("auth").textContent=e.message);
+}
+
+if(document.readyState==="loading"){
+ document.addEventListener("DOMContentLoaded",initializeApp,{once:true});
+}else{
+ initializeApp();
+}
+</script>
+</body>
+</html>
